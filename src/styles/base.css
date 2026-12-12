@@ -206,10 +206,7 @@
     border-top: var(--hairline) solid var(--line);
   }
 
-  /* Cross-document view transitions (progressive enhancement). */
-  @view-transition {
-    navigation: auto;
-  }
+  /* Base.astro opts into cross-document transitions before this stylesheet loads. */
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 0.35s;

@@ -9,6 +9,7 @@ const site = process.env.SITE_URL ?? 'https://arietids.net';
 export default defineConfig({
   site,
   output: 'static',
+  scopedStyleStrategy: 'class',
   outDir: process.env.CONTENT_MODE === 'preview' ? './out' : './dist',
   trailingSlash: 'ignore',
   build: { format: 'directory' },

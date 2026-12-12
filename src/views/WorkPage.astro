@@ -135,14 +135,7 @@ const scholar = scholarly(work, new URL(localePath(lang, `/work/${work.id}/`), A
     </header>
 
     <div class="container body">
-      {
-        d.description && (
-          <p class="description">
-            <Typeset text={tr(d.description, lang)} />
-          </p>
-        )
-      }
-
+      {d.description && <p class="description"><Typeset text={tr(d.description, lang)} /></p>}
       {
         c && (
           <section class="cite-block">
@@ -186,7 +179,7 @@ const scholar = scholarly(work, new URL(localePath(lang, `/work/${work.id}/`), A
 
       {
         d.highlights.length > 0 && (
-          <section>
+          <section class="points">
             <h2 class="label">{_('work.highlights')}</h2>
             <ul class="highlights" role="list">
               {d.highlights.map((h) => (
@@ -482,12 +475,13 @@ const scholar = scholarly(work, new URL(localePath(lang, `/work/${work.id}/`), A
   /* ---------- reading column ---------- */
   .body {
     display: grid;
-    gap: 2.5rem;
-    align-content: start;
-    padding-block: clamp(2.5rem, 5vw, 3.5rem) clamp(2rem, 4vw, 3rem);
+    gap: 1.9rem;
+    align-items: start;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(2.5rem, 5vw, 4rem);
+    border-top: var(--hairline) solid var(--line);
   }
   .body > * {
-    max-width: 42rem;
+    max-width: 46rem;
     min-width: 0;
   }
   .body h2 {
@@ -498,10 +492,20 @@ const scholar = scholarly(work, new URL(localePath(lang, `/work/${work.id}/`), A
     line-height: 1.7;
     text-wrap: pretty;
   }
-  .description:lang(zh) {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
+  .description:only-child {
+    justify-self: center;
+  }
+  @media (min-width: 60.01rem) {
+    .body:has(.points) {
+      grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem);
+      column-gap: clamp(2rem, 5vw, 4.5rem);
+    }
+    .points {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      font-size: var(--step--1);
+    }
+    .body > :not(.points) { grid-column: 1; }
   }
   .highlights {
     display: grid;
@@ -657,8 +661,10 @@ const scholar = scholarly(work, new URL(localePath(lang, `/work/${work.id}/`), A
   }
   .rel-grid {
     display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem;
     container: cards / inline-size;
-    max-width: 44rem;
+    margin-top: 1rem;
   }
   .pager {
     display: grid;
@@ -725,10 +731,6 @@ const scholar = scholarly(work, new URL(localePath(lang, `/work/${work.id}/`), A
   }
   .t :global(.ts-sub) {
     font-size: 0.82em;
-  }
-  .lead:lang(zh) {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
   }
   h1.long[data-script='latin'] {
     max-width: 21ch;

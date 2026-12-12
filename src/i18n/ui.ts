@@ -22,7 +22,6 @@ const zh = {
   'lang.short': 'EN',
 
   'hero.cta.work': '研究与项目',
-  'hero.scroll': '向下',
   'hero.radiant': '辐射点 · 白羊座',
   'hero.portraitFlip': '翻转头像',
 
@@ -83,8 +82,11 @@ const zh = {
   'work.themes': '主题',
   'work.prev': '上一项',
   'work.next': '下一项',
-  'work.github': 'GitHub',
-  'work.githubNote': '代码仓库和开源贡献',
+  'work.merged': '开源贡献 · 已合并',
+  'work.learn': '课程笔记与演示',
+  'work.rotate': '右旋一次',
+  'work.reset': '还原',
+  'work.tree': '根节点是 30，向左依次连着 20 和 10。右旋后，20 成为根节点，10 和 30 分别在左右两侧。',
   'work.groupBuild': '研究 · 项目',
   'work.cite': '引用',
   'work.published': '发表于',
@@ -139,7 +141,6 @@ const en: Record<UiKey, string> = {
   'lang.short': '中文',
 
   'hero.cta.work': 'Research & projects',
-  'hero.scroll': 'Scroll',
   'hero.radiant': 'Radiant · Aries',
   'hero.portraitFlip': 'Flip portrait',
 
@@ -200,8 +201,11 @@ const en: Record<UiKey, string> = {
   'work.themes': 'Themes',
   'work.prev': 'Previous',
   'work.next': 'Next',
-  'work.github': 'GitHub',
-  'work.githubNote': 'Code and open-source contributions',
+  'work.merged': 'Open source · Merged',
+  'work.learn': 'Course notes & demos',
+  'work.rotate': 'Rotate right',
+  'work.reset': 'Reset',
+  'work.tree': '30 has a left child 20, which has a left child 10. After a right rotation, 20 is the root, with children 10 and 30.',
   'work.groupBuild': 'Research · Projects',
   'work.cite': 'Cite',
   'work.published': 'Published',

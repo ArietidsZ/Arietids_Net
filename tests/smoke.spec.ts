@@ -19,9 +19,26 @@ test('home renders every section without errors', async ({ page }) => {
   // The timeline carries the owner's corrected years.
   await expect(page.locator('#about .track')).toContainText('2024');
   await expect(page.locator('#about .track')).toContainText('2025');
+  await expect(page.locator('#about .track')).toContainText('2026');
   await expect(page.locator('.channel[href^="https://github.com/"]')).toHaveCount(1);
   await expect(page.locator('[data-preview-bar]')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('the course example rotates the tree and restores it without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce', viewport: { width: 375, height: 800 } });
+  await page.goto(baseURL!);
+  const levels = () => page.locator('.example .node').evaluateAll((nodes) =>
+    nodes.map((node) => Math.round(node.getBoundingClientRect().y - node.closest('svg')!.getBoundingClientRect().y)));
+  const before = await levels();
+  expect(before[2]!).toBeLessThan(before[1]!);
+  await page.locator('.example summary').click();
+  const after = await levels();
+  expect(after[1]!).toBeLessThan(after[0]!);
+  expect(after[0]).toBe(after[2]);
+  await page.locator('.example summary').click();
+  expect(await levels()).toEqual(before);
+  await page.close();
 });
 
 test('theme toggle switches and persists', async ({ page }) => {

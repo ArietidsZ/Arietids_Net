@@ -4,7 +4,7 @@
  *
  * The full Noto Serif SC is 25 MB; Google's ~100 unicode-range slices still cost a Chinese page
  * 700+ KB across ten files, plus 100 KB of @font-face rules in the render-blocking stylesheet.
- * The site sets a few hundred Han characters, so one subset of exactly those is ~145 KB.
+ * Only headings and display labels use this face. Body text uses the system CJK sans.
  *
  *   npm run fonts            build public pages, then subset the font to what they set
  *   npm run fonts -- --check  report Chinese characters in dist/ that the subset lacks
@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'parse5';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SOURCE = {
@@ -43,11 +44,22 @@ function walk(dir) {
   });
 }
 
-/** Every character in the built pages (text, titles, attributes). */
+// Match the display styles, including elements hidden until a menu, filter or transition opens.
+const displayClasses = new Set(['school', 'when', 'tname', 'p-title', 'subtitle', 'value', 't', 'sheet', 'cjk-dash', 'address', 'brand', 'learn']);
+function collect(node, chars, display = false) {
+  if (node.nodeName === '#text') {
+    if (display) for (const c of node.value) chars.add(c);
+    return;
+  }
+  const classes = node.attrs?.find((a) => a.name === 'class')?.value.split(/\s+/);
+  const active = display || /^h[1-4]$/.test(node.tagName) || node.tagName === 'em' || classes?.some((c) => displayClasses.has(c));
+  for (const child of node.childNodes ?? []) collect(child, chars, active);
+}
+
 function builtChars(dirs) {
   const chars = new Set();
   for (const dir of dirs) {
-    for (const file of walk(dir).filter((f) => f.endsWith('.html'))) for (const c of readFileSync(file, 'utf8')) chars.add(c);
+    for (const file of walk(dir).filter((f) => f.endsWith('.html'))) collect(parse(readFileSync(file, 'utf8')), chars);
   }
   return chars;
 }
@@ -154,7 +166,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         `\n⚠ ${gaps.length} Chinese character(s) are not in the subset display font and will fall back to the system serif:\n  ${gaps.join('')}\n  Run \`npm run fonts\` and commit the result.\n`,
       );
       if (process.argv.includes('--strict')) process.exitCode = 1;
-    } else console.log('✓ The subset display font covers every Chinese character in the build.');
+    } else console.log('✓ The subset covers all Chinese display text.');
   } else {
     await generate();
   }

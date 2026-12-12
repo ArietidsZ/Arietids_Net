@@ -33,8 +33,8 @@
     en: "Undergraduate in Artificial Intelligence, School of Artificial
       Intelligence, Shanghai Jiao Tong University"
   short:
-    zh: "上海交通大学人工智能学院"
-    en: "School of AI, Shanghai Jiao Tong University"
+    zh: "上海交通大学人工智能学院 · 本科生"
+    en: "Undergraduate · School of AI, Shanghai Jiao Tong University"
 - id: "education.previous"
   visibility: "public"
   text:
@@ -51,23 +51,52 @@
   text:
     zh: "TOEFL 112"
     en: "TOEFL 112"
-- id: "direction.ongoing"
-  visibility: "public"
-  text:
-    zh: "未完待续"
-    en: "Ongoing"
 - id: "site.description"
   visibility: "public"
   text:
-    zh: "钟智博（Arietids），上海交通大学人工智能学院本科生，关注具身智能与医疗 AI。"
-    en: "Zhibo Zhong (Arietids), an undergraduate at the School of AI, Shanghai Jiao
-      Tong University, interested in embodied and medical AI."
+    zh: "钟智博（Arietids），上海交通大学人工智能学院本科生。从临床医学转入人工智能，关注医疗机器人、具身智能与端侧语音翻译。这里收录论文、项目和课程笔记。"
+    en: "Zhibo Zhong (Arietids), an AI undergraduate at Shanghai Jiao Tong University. Papers, projects and notes on medical robotics, embodied AI and on-device speech translation."
 - id: "hero.tagline"
   visibility: "public"
   text:
     zh: "关注医疗AI与具身智能，曾参与VLA与Agent方面项目"
-    en: "I'm interested in medical AI and embodied intelligence, with experience in
-      VLA and agent projects."
+    en: "I’m interested in medical AI and embodied intelligence. I’ve worked on vision-language-action models and AI agents."
+- id: "about.bio"
+  visibility: "public"
+  list:
+    - zh: "从临床医学转到人工智能后，我开始研究机器人怎样把图像和指令转化为动作。在医疗场景里，我尤其关心从感知到执行的每一步由谁控制。"
+      en: "I started in clinical medicine and switched to AI. I study how robots turn images and instructions into actions. In medicine, I’m especially interested in who controls each step."
+- id: "learn.notes"
+  visibility: "public"
+  text:
+    zh: "7 门课，82 份笔记，8 个交互演示。"
+    en: "7 courses, 82 sets of notes and 8 interactive demos in Chinese."
+  url: "https://learn.arietids.net/"
+- id: "learn.avl"
+  visibility: "public"
+  text: { zh: "AVL 树的旋转与删除", en: "AVL rotations and deletion" }
+  url: "https://learn.arietids.net/demos/avl.html"
+- id: "contribution.canvas"
+  visibility: "public"
+  short: "SJTU-Canvas-Helper"
+  text:
+    zh: "长 PDF 只绘制可见页和相邻页，缩放后保留阅读位置。"
+    en: "Render only visible PDF pages and their neighbors, keeping the reader’s place on zoom."
+  url: "https://github.com/Okabe-Rintarou-0/SJTU-Canvas-Helper/pull/142"
+- id: "contribution.cua"
+  visibility: "public"
+  short: "Cua"
+  text:
+    zh: "分别记录鼠标中键点击是否发出、目标窗口是否响应。"
+    en: "Distinguish sending a middle click from verifying its effect in the target window."
+  url: "https://github.com/trycua/cua/pull/6038"
+- id: "contribution.fluentread"
+  visibility: "public"
+  short: "FluentRead"
+  text:
+    zh: "修正 YouTube 字幕合并时丢失的空格和错位的时间戳。"
+    en: "Preserve word spacing and timing when joining YouTube captions."
+  url: "https://github.com/FluentRead/FluentRead/pull/905"
 - id: "about.open"
   visibility: "public"
   text:

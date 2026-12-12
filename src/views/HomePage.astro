@@ -33,7 +33,7 @@ const order = site.sections.filter((id) => available[id]);
 {
   ready ? (
     <Base lang={lang}>
-      <Hero lang={lang} facts={facts} hasWork={available.work} />
+      <Hero lang={lang} facts={facts} hasWork={available.work} hasAbout={order.includes('about')} />
       {order.map((id) =>
         id === 'about' ? (
           <About lang={lang} facts={facts} honors={honors} timeline={timeline} work={work} />
@@ -46,7 +46,7 @@ const order = site.sections.filter((id) => available[id]);
             work={work}
             themes={themes}
             featuredIds={available.publication ? papers.map((p) => p.id) : []}
-            github={facts.get('identity.github')}
+            facts={facts}
           />
         ) : id === 'contact' ? (
           <Contact lang={lang} facts={facts} />

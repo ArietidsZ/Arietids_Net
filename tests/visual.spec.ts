@@ -23,8 +23,6 @@ async function overflowing(page: Page) {
       if (cs.position === 'fixed' || cs.display === 'none' || cs.visibility === 'hidden') continue;
       const r = el.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      // Content inside a horizontally scrolling rail is meant to extend past the edge.
-      if (el.closest('[data-filters]') && el.parentElement?.closest('[data-filters]')) continue;
       if (r.right > w + 1 || r.left < -1) out.push(`${el.tagName.toLowerCase()}.${[...el.classList].join('.')} ${Math.round(r.left)}..${Math.round(r.right)}`);
     }
     return out.slice(0, 10);
@@ -51,6 +49,8 @@ test('hero tagline keeps the approved text exactly', async ({ page }) => {
 
 test('theme list filters cards, updates group counts and hides empty groups', async ({ page }) => {
   await page.goto('/#work');
+  await expect(page.locator('[data-ko] rect').first()).toBeAttached();
+  expect(await page.locator('[data-filters]').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.locator('[data-filter="local"]').click();
   const groups = page.locator('[data-group]');
   await expect(groups.filter({ has: page.locator('[data-card]:not([hidden])') })).toHaveCount(1);

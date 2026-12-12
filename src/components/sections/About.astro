@@ -147,7 +147,7 @@ const nowIndex = timeline.findLastIndex((i) => !i.data.future);
   .bio {
     display: grid;
     gap: 0.9rem;
-    max-width: 44rem;
+    max-width: 42em;
     margin-bottom: 2.5rem;
   }
   .bio p {
@@ -157,6 +157,7 @@ const nowIndex = timeline.findLastIndex((i) => !i.data.future);
     font-size: var(--step-1);
     line-height: 1.65;
     color: var(--text);
+    text-wrap: pretty;
   }
 
   /* ---------- trajectory ---------- */

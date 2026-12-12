@@ -7,14 +7,14 @@
   star: Hamal · α Ari
   label: { zh: 具身智能与医疗 AI, en: Embodied & medical AI }
   short: { zh: 具身, en: Embodied }
-  blurb: { zh: 医疗和物理世界里的 AI 系统。, en: AI systems for medicine and the physical world. }
+  blurb: { zh: 医疗机器人怎样感知、决策并执行动作？, en: "How do medical robots sense, decide and act?" }
 
 - id: learning
   order: 2
   star: Sheratan · β Ari
   label: { zh: 模型与学习, en: Models & learning }
   short: { zh: 模型, en: Models }
-  blurb: { zh: 更高效的 VLA 模型。, en: More efficient vision-language-action models. }
+  blurb: { zh: 从线性代数的不变量到神经网络的特征学习。, en: From invariants in linear algebra to feature learning in neural networks. }
 
 - id: local
   order: 4

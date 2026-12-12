@@ -40,13 +40,17 @@
     en: "First paper published"
   work:
     - "hierarchical-embodied-medical-ai"
-- id: "next"
+- id: "auralis-preview"
   visibility: "public"
-  order: 6
-  future: true
+  order: 5
   when:
-    zh: "之后"
-    en: "Next"
+    zh: "2026.09"
+    en: "Sep 2026"
   title:
-    zh: "未完待续"
-    en: "Ongoing"
+    zh: "发布 Auralis 预览版"
+    en: "Released Auralis preview"
+  body:
+    zh: "端侧方言传译"
+    en: "On-device dialect translation"
+  work:
+    - "auralis"

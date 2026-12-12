@@ -156,8 +156,7 @@ export function mountSky(host: HTMLElement, opts: SkyOptions) {
   const px = (n: number) => `${n.toFixed(2)}px`;
 
   /** Read the anchor and shield boxes relative to the canvas. */
-  function measure() {
-    const c = host.getBoundingClientRect();
+  function measure(c: DOMRect) {
     const a = opts.anchor?.getBoundingClientRect();
     if (opts.anchor && a && a.width > 0) {
       // The radius comes from the layout size: the entrance scale and the pointer tilt change the
@@ -175,8 +174,6 @@ export function mountSky(host: HTMLElement, opts: SkyOptions) {
     // host's mask fades the whole sky out over it.
     const header = document.querySelector<HTMLElement>('[data-header]');
     cut = header ? header.offsetHeight - (c.top + scrollY) : 0;
-    host.style.setProperty('--sky-cut', px(Math.max(0, cut)));
-    host.style.setProperty('--sky-feather', cut > 0 ? '40px' : '0px');
   }
 
   /** 1 in open sky, falling to about a quarter over shielded text, with a soft 70px edge. */
@@ -439,16 +436,24 @@ export function mountSky(host: HTMLElement, opts: SkyOptions) {
 
   /* ---------- live layer ---------- */
 
+  let layoutKey = '';
   function resize() {
     if (destroyed) return;
     const rect = host.getBoundingClientRect();
     w = Math.max(1, rect.width);
     h = Math.max(1, rect.height);
     dpr = Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 2);
+    measure(rect);
+    // Font readiness, initial ResizeObserver delivery and entrance animations can describe
+    // the same frame. Preserve the live bitmap and skip rebuilding both layers in that case.
+    const key = JSON.stringify([w, h, window.devicePixelRatio, cut, R, shields]);
+    if (key === layoutKey) return;
+    layoutKey = key;
+    host.style.setProperty('--sky-cut', px(Math.max(0, cut)));
+    host.style.setProperty('--sky-feather', cut > 0 ? '40px' : '0px');
     live.width = Math.round(w * dpr);
     live.height = Math.round(h * dpr);
     ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    measure();
     const rand = seeded(20260607);
     const count = Math.round(Math.min(420, Math.max(90, (w * h) / 3600)));
     const all = Array.from({ length: count }, (): Star => {

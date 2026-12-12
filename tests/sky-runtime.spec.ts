@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 // Exercise the real renderer with a deterministic RAF clock, without relying on a CI display's Hz.
 const skyScript = transpileModule(
   ['../src/lib/random.ts', '../src/scripts/motion.ts', '../src/scripts/sky.ts']
-    .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/^import .*;\n/gm, '').replace(/^export /gm, ''))
+    .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, ''))
     .join('\n') + '\nwindow.__skyHarness.api = mountSky(document.getElementById("sky"), { radiant: { x: .5, y: .5 }, nebula: false });',
   { compilerOptions: { target: ScriptTarget.ES2022 } },
 ).outputText;
@@ -79,8 +79,20 @@ async function boot(page: Page) {
     };
   });
   await page.addScriptTag({ content: skyScript });
+  expect(await page.locator('#sky canvas').count()).toBe(2);
   await page.evaluate(() => { window.__skyHarness.frames.length = 0; window.__skyHarness.paints = 0; });
 }
+
+test('font readiness preserves an unchanged sky bitmap', async ({ page }) => {
+  await boot(page);
+  const paints = await page.evaluate(async () => {
+    const h = window.__skyHarness;
+    h.finishFonts();
+    await Promise.resolve();
+    return h.paints;
+  });
+  expect(paints).toBe(0);
+});
 
 test('sky paints at about 60 Hz on high-refresh displays without slowing its timeline', async ({ page }) => {
   const samples: number[] = [];

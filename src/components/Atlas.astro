@@ -258,8 +258,6 @@ const rays = Array.from({ length: 12 }, (_, i) => {
 </figure>
 
 <script>
-  import { isStill } from '~/scripts/motion';
-
   document.querySelectorAll<HTMLElement>('[data-atlas]').forEach((atlas) => {
     const tstars = [...atlas.querySelectorAll<HTMLButtonElement>('.tstar')];
     const wstars = [...atlas.querySelectorAll<HTMLElement>('.wstar')];
@@ -267,7 +265,6 @@ const rays = Array.from({ length: 12 }, (_, i) => {
     const links = [...atlas.querySelectorAll<SVGLineElement>('line.also')];
     const orbits = [...atlas.querySelectorAll<SVGCircleElement>('[data-orbit]')];
     const states = [...atlas.querySelectorAll<HTMLElement>('[data-state]')];
-    const rail = atlas.querySelector<HTMLElement>('[data-filters]');
     const words = (v: string | undefined) => (v ?? '').split(' ').filter(Boolean);
     let pinned: string | null = null;
 
@@ -297,15 +294,6 @@ const rays = Array.from({ length: 12 }, (_, i) => {
       tstars.forEach((s) => s.setAttribute('aria-pressed', String(s.dataset.themeId === theme)));
       filters.forEach((f) => f.setAttribute('aria-pressed', String((f.dataset.filter || null) === theme)));
       rest();
-      // On the chip rail, bring the pressed chip into view (sideways only, never moving the page).
-      const on = filters.find((f) => f.getAttribute('aria-pressed') === 'true');
-      if (rail && on && rail.scrollWidth > rail.clientWidth + 1) {
-        const r = on.getBoundingClientRect();
-        const rr = rail.getBoundingClientRect();
-        if (r.left < rr.left + 4 || r.right > rr.right - 40) {
-          rail.scrollBy({ left: r.left - rr.left - 12, behavior: isStill() ? 'auto' : 'smooth' });
-        }
-      }
     }
     const status = atlas.querySelector<HTMLElement>('[data-filter-status]');
     function choose(theme: string | null) {
@@ -333,7 +321,8 @@ const rays = Array.from({ length: 12 }, (_, i) => {
       s.addEventListener('click', () => s.dataset.href && (location.href = s.dataset.href));
     }
     for (const f of filters) {
-      f.addEventListener('focus', () => f.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+      f.addEventListener('focus', () => show({ theme: f.dataset.filter }));
+      f.addEventListener('blur', rest);
       f.addEventListener('click', () => choose(f.dataset.filter || null));
       f.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && f.dataset.filter && show({ theme: f.dataset.filter }));
       f.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && rest());
@@ -376,10 +365,17 @@ const rays = Array.from({ length: 12 }, (_, i) => {
           rects.push(`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${((r.width + 6) * k).toFixed(1)}" height="${((r.height + 2) * k).toFixed(1)}" rx="${(3 * k).toFixed(1)}"/>`);
         }
       }
+      // Finish reading layout before updating any masks or star visibility.
+      const rb = rayBox?.getBoundingClientRect();
+      const under = faint.map((f) => {
+        const r = f.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        return boxes.some((b) => cx > b.left - 4 && cx < b.right + 4 && cy > b.top - 3 && cy < b.bottom + 3);
+      });
       holes.innerHTML = rects.join('');
       // The rays are HTML: cut the same holes with mask layers, the full layer minus every label.
-      if (rayBox) {
-        const rb = rayBox.getBoundingClientRect();
+      if (rayBox && rb) {
         const cut = boxes.filter((r) => r.right > rb.left && r.left < rb.right && r.bottom > rb.top && r.top < rb.bottom);
         const px = (n: number) => `${n.toFixed(1)}px`;
         rayBox.style.maskImage = ['linear-gradient(#000 0 0)', ...cut.map(() => 'linear-gradient(#000 0 0)')].join(',');
@@ -389,25 +385,22 @@ const rays = Array.from({ length: 12 }, (_, i) => {
         rayBox.style.maskComposite = ['subtract', ...cut.map(() => 'add')].join(',');
       }
       // Faint field stars under a label are left out too.
-      for (const f of faint) {
-        const r = f.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const cy = r.top + r.height / 2;
-        f.toggleAttribute('data-under', boxes.some((b) => cx > b.left - 4 && cx < b.right + 4 && cy > b.top - 3 && cy < b.bottom + 3));
-      }
+      faint.forEach((f, i) => f.toggleAttribute('data-under', under[i]));
     }
-    if (svg) new ResizeObserver(knockout).observe(svg);
-    document.fonts?.ready.then(knockout);
-
-    // The chip rail fades at its right edge only while a chip is cut off there.
-    const more = () => {
-      const last = filters.at(-1);
-      if (!rail || !last) return;
-      rail.toggleAttribute('data-more', last.getBoundingClientRect().right > rail.getBoundingClientRect().right - 8);
-    };
-    if (rail) {
-      new ResizeObserver(more).observe(rail);
-      rail.addEventListener('scroll', more, { passive: true });
+    // Measure the chart just before it enters the viewport, including direct #work visits.
+    if (svg) {
+      const start = () => {
+        new ResizeObserver(knockout).observe(svg);
+        if (document.fonts.status === 'loading') document.fonts.ready.then(knockout);
+      };
+      if ('IntersectionObserver' in window) {
+        const near = new IntersectionObserver(([entry]) => {
+          if (!entry?.isIntersecting) return;
+          near.disconnect();
+          start();
+        }, { rootMargin: '100% 0px' });
+        near.observe(svg);
+      } else start();
     }
   });
 </script>
@@ -844,10 +837,6 @@ const rays = Array.from({ length: 12 }, (_, i) => {
   .p-title:lang(en) {
     letter-spacing: 0;
   }
-  .p-summary:lang(zh) {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
   .p-title[data-script='han'] {
     word-break: keep-all;
     overflow-wrap: anywhere;
@@ -979,7 +968,7 @@ const rays = Array.from({ length: 12 }, (_, i) => {
     }
   }
 
-  /* Below 80rem the chart would be shorter than the panel beside it: stack, with a chip rail. */
+  /* Stack the controls below the chart. Keep all themes visible, even at phone widths. */
   @media (max-width: 79.99rem) {
     .atlas {
       grid-template-columns: 1fr;
@@ -997,34 +986,37 @@ const rays = Array.from({ length: 12 }, (_, i) => {
     .detail {
       display: none;
     }
-    /* The theme list becomes a rail of chips under the chart. */
     .filters {
-      display: flex;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 0.5rem;
-      margin-block: -0.3rem;
-      padding: 0.4rem 0.35rem 0.6rem;
+      padding: 0;
       border-top: 0;
-      overflow-x: auto;
-      scroll-padding-inline: 0.5rem 3rem;
-      scrollbar-width: none;
-    }
-    .filters[data-more] {
-      mask-image: linear-gradient(to right, #000 85%, transparent);
     }
     .filter {
-      flex: none;
-      grid-template-columns: auto auto auto;
-      gap: 0.5rem;
-      min-height: 2.5rem;
-      padding: 0 0.9rem;
-      border-radius: 999px;
-      corner-shape: round;
+      gap: 0.4rem;
+      min-height: 2.75rem;
+      padding: 0.4rem 0.7rem;
       box-shadow: inset 0 0 0 var(--hairline) var(--line-strong);
     }
-    .filters .filter:last-child {
-      margin-right: 2rem;
-    }
     .f-bayer {
+      display: none;
+    }
+  }
+  @media (max-width: 56rem) {
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .f-name {
+      text-wrap: balance;
+    }
+  }
+  @media (max-width: 26rem) {
+    .filter {
+      grid-template-columns: minmax(0, 1fr) auto;
+      font-size: 0.8125rem;
+      padding-inline: 0.55rem;
+    }
+    .f-dot {
       display: none;
     }
   }

@@ -136,6 +136,13 @@ const widths = [280, 420, 560, 640, 840];
           )
         }
       </span>
+      {back && (
+        <span class="flip-hint" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10a8 8 0 0 0-14-3L4 10m0-5v5h5M4 14a8 8 0 0 0 14 3l2-3m0 5v-5h-5" />
+          </svg>
+        </span>
+      )}
     </Tag>
     {
       back && (
@@ -358,9 +365,26 @@ const widths = [280, 420, 560, 640, 840];
     display: block;
     transform: translateZ(26px);
   }
-  button.disc {
-    cursor: pointer;
+  button.disc { cursor: pointer; }
+  .flip-hint {
+    position: absolute;
+    left: 99%;
+    top: 99%;
+    translate: -50% -50%;
+    display: grid;
+    place-items: center;
+    width: 2.1rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--surface-solid);
+    box-shadow: inset 0 0 0 1px var(--mark-ring), var(--elev-1);
   }
+  .disc[aria-pressed='true'] .flip-hint { rotate: 180deg; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-motion='off'])) .flip-hint { transition: rotate 0.75s var(--spring); }
+  }
+  @media print { .flip-hint { display: none; } }
   button.disc:focus-visible {
     outline-offset: 8px;
     border-radius: 50%;

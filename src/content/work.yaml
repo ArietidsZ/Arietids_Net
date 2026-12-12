@@ -5,8 +5,14 @@
   order: 1
   title: "Hierarchical Frameworks for Embodied Medical AI"
   summary:
-    zh: "综述论文，讨论医疗场景下具身智能系统的分层框架。"
-    en: "A survey paper."
+    zh: "手术机器人、诊断助手和康复外骨骼怎样把感知、决策和动作连起来？这篇综述比较了三类系统的分层控制方法。"
+    en: "A review of how surgical robots, diagnostic assistants and rehabilitation exoskeletons use hierarchical control to connect perception, decision-making and action."
+  description:
+    zh: "诊断助手要区分不同类别，手术机器人还要把器械送到准确的位置。我梳理了 2025 年的研究，比较这些任务如何拆分控制层级，以及各层的表现如何衡量。"
+    en: "A diagnostic assistant might need to distinguish classes, while a surgical robot must also position an instrument precisely. I reviewed studies from 2025 to compare how they divide control between layers and what they measure at each layer."
+  highlights:
+    - zh: "分类任务看宏平均 F1，器械定位看距离误差。两者回答不同的问题，不能合并成一项临床效果。"
+      en: "Macro-F1 for classification and positional error for instrument placement answer different questions. Neither alone establishes a clinical benefit."
   role:
     zh: "唯一作者"
     en: "Sole author"
@@ -42,8 +48,16 @@
   order: 2
   title: "Toward Efficient Vision-Language-Action Robotics"
   summary:
-    zh: "团队项目，研究更高效的机器人 VLA 模型。"
-    en: "A team project on more efficient vision-language-action models for robots."
+    zh: "把图像和语言指令转成机器人动作，用 Mamba2 建模动作序列。"
+    en: "A compact robotics model that combines images and instructions with Mamba2 sequence modeling."
+  description:
+    zh: "机器人要抓起一个物体，既要知道指令说的是哪一个，也要跟踪它在连续画面中的位置。研讨班里，我们把视觉、语言和接触力信息放到同一个操作模型里。"
+    en: "To pick up an object, a robot has to identify which one the instruction refers to and track it across frames. Our seminar team explored a manipulation model that combines visual, language and contact-force inputs."
+  highlights:
+    - zh: "视觉编码器用空间注意力选取图像信息，语言编码器处理指令，Mamba2 模块处理时间序列。"
+      en: "The vision encoder uses spatial attention, a transformer encodes instructions, and Mamba2 processes the sequence over time."
+    - zh: "用 QLoRA 微调，减少训练时需要更新的参数。"
+      en: "We used QLoRA to limit the number of parameters updated during fine-tuning."
   role:
     zh: "协调团队，参与方法设计、代码和评估，承担主要技术写作"
     en: "Coordinated the team, contributed to method design, code and evaluation,
@@ -61,26 +75,26 @@
     - "embodied"
   stack:
     - "Python"
-    - "Mamba"
+    - "Mamba2"
+    - "QLoRA"
   links:
     - label: "GitHub"
       url: "https://github.com/ArietidsZ/vision-language-action"
       kind: "repo"
   caveats:
-    - zh: "报告和 README 的指标口径不一致。"
-      en: "The report and the README define the metrics differently."
-    - zh: "这项工作没有正式发表，也没有实体机器人上的部署结果。"
-      en: "The work is not formally published and has no deployment results on a
-        physical robot."
+    - zh: "报告和代码仓库对准确率的定义不同，因此这里不列单一分数。这是研讨班项目，尚未在实体机器人上验证。"
+      en: "The report and repository define accuracy differently, so I don’t quote a single score. This seminar project has not been tested on a physical robot."
 - id: "auralis"
   visibility: "public"
   kind: "project"
   order: 5
   title: "Auralis"
   summary:
-    zh: "原生手机应用，目标是在手机本地完成语音识别、翻译和语音合成。"
-    en: "A native mobile app for on-device speech recognition, translation and
-      speech synthesis."
+    zh: "为面对面交谈做的离线方言传译工具，目标是用说话人的声音读出译文。"
+    en: "An offline interpreter for face-to-face conversations, designed to speak the translation in the speaker’s voice."
+  description:
+    zh: "Auralis 把识别、翻译和语音合成放在手机上。用户可以提供一段本地录音作为声音参考，交谈时的音频和文字无需发给云端服务。"
+    en: "Auralis brings speech recognition, translation and synthesis onto the phone. A local recording serves as the voice reference, so the conversation can stay on the device."
   status: "preview"
   year: 2026
   themes:
@@ -91,15 +105,17 @@
     - "SwiftUI"
     - "ONNX Runtime"
   highlights:
-    - zh: "Android 有 APK 预发布版。"
-      en: "There is an Android APK pre-release."
+    - zh: "Android 和 iOS 原生客户端共用一份方言目录，收录普通话和 21 种地方方言。目录列出可选项，不代表逐项验证了识别质量。"
+      en: "The native Android and iOS clients share a catalog of Mandarin and 21 regional varieties. These are catalog entries, not individually validated accuracy claims."
+    - zh: "Android 已提供签名 APK。模型权重需单独配置；iOS 可从源码构建。"
+      en: "The Android preview includes a signed APK. Model weights are separate. The iOS client builds from source."
   caveats:
-    - zh: "iOS 还没有安装包。"
-      en: "There is no iOS build yet."
-    - zh: "模型清单还是草稿，真机上的质量、功耗、发热和延迟都还没测完。"
-      en: "The model list is still a draft, and quality, power use, heat and latency
-        on real phones have not been fully measured."
+    - zh: "模型包仍是草稿。现有检查在主机和模拟器上完成，真机的音质、延迟、功耗和发热仍待验证。"
+      en: "Model packages are still drafts. Host and emulator checks do not establish voice quality, latency, power use or thermals on a phone."
   links:
+    - label: { zh: "Android 预览版", en: "Android preview" }
+      url: "https://github.com/ArietidsZ/auralis/releases/tag/v0.1.0-preview.1"
+      kind: "site"
     - label: "GitHub"
       url: "https://github.com/ArietidsZ/auralis"
       kind: "repo"
@@ -109,28 +125,31 @@
   order: 6
   title: "Video RSS Aggregator"
   summary:
-    zh: "把订阅的视频整理成摘要和 RSS，并附上原视频链接。"
-    en: "Turns video subscriptions into readable summaries and RSS feeds that link
-      back to the source."
+    zh: "结合字幕和关键画面生成视频摘要，直接送到已有的 RSS 阅读器。"
+    en: "Pairs transcripts with scene frames and delivers video summaries to an existing RSS reader."
+  description:
+    zh: "看技术演示时，讲解里的一句「像这样」往往只有配上画面才有意义。这个工具提取场景切换处的画面，连同字幕或语音转写交给本地视觉语言模型，再把摘要和原视频链接写回 RSS。"
+    en: "In a tutorial, “like this” often makes sense only if you can see the screen. The pipeline sends frames from scene changes and a transcript to a local vision-language model, then publishes the summary and source link as RSS."
   status: "framework"
+  year: 2026
   themes:
     - "local"
   stack:
+    - "Python"
     - "SQLite"
-    - "ffmpeg"
+    - "FFmpeg"
   highlights:
-    - zh: "任务队列会持久化保存。"
-      en: "The job queue is persistent."
-    - zh: "摘要可以来自字幕、语音识别或视频画面。"
-      en: "Summaries can come from subtitles, speech recognition or video frames."
-  caveats:
-    - zh: "真实视频上的语音识别效果和几项性能实验都还没有验证。"
-      en: "Speech recognition on real videos and several performance experiments have
-        not been verified yet."
+    - zh: "用 SQLite 保存任务进度。订阅源里即使两个视频只在网址参数上有区别，也能分别入队。"
+      en: "SQLite keeps the queue across restarts. Videos whose URLs differ only in identifying query parameters can enter the queue separately."
+    - zh: "通过统一接口连接本机推理服务。阅读器只需订阅生成的 RSS 2.0 地址。"
+      en: "A common API connects to the host’s inference server. The reader only needs the resulting RSS 2.0 feed."
   links:
     - label: "GitHub"
       url: "https://github.com/ArietidsZ/Video-RSS-Aggregator"
       kind: "repo"
+    - label: { zh: "视频去重", en: "Video identity" }
+      url: "https://github.com/ArietidsZ/Video-RSS-Aggregator/pull/3"
+      kind: "other"
 - id: "feature-emergence-survey"
   visibility: "public"
   kind: "writing"
@@ -138,13 +157,11 @@
   title: "From Scaling Laws to Learning Dynamics"
   subtitle: "A Survey of Feature Emergence and Generalization in Neural Networks"
   summary:
-    zh: "课程综述，讨论神经网络的特征学习、泛化与学习动态。"
-    en: "A course survey of feature learning, generalization and learning dynamics
-      in neural networks."
+    zh: "模型已经记住训练集，为什么还要过很久才会做新题？"
+    en: "Why might a model solve new examples long after it memorizes its training set?"
   description:
-    zh: "梳理神经切线核与惰性训练、特征学习、grokking 和分阶段学习之间的联系。"
-    en: "Reviews connections between neural tangent kernels, lazy training, feature
-      learning, grokking and staged learning."
+    zh: "缩放定律描述模型变大时误差怎样变化，却很难告诉我们训练中途发生了什么。这篇综述从神经切线核与惰性训练出发，讨论特征学习如何改变模型的表示，再用延迟泛化（grokking）说明为什么要分阶段看训练曲线。"
+    en: "Scaling laws describe how error changes with model size, but say less about what happens during a run. This survey contrasts lazy training in the neural tangent kernel regime with feature learning, then uses grokking to examine the gap between memorization and generalization."
   status: "coursework"
   statusNote:
     zh: "课程综述"
@@ -159,13 +176,11 @@
     zh: "基于人工智能的全流程精准医疗及其规范化"
     en: "AI across the precision-medicine pipeline"
   summary:
-    zh: "课程论文，讨论 AI 在预防、诊断、治疗、监督和可及性各环节的作用与规范。"
-    en: "A course paper on AI in prevention, diagnosis, treatment, oversight and
-      access, and how to regulate it."
+    zh: "从风险筛查到治疗随访，哪些决定需要医生复核？"
+    en: "From screening to follow-up, which decisions need a clinician’s review?"
   description:
-    zh: "从医疗数据整合与云边协同出发，讨论 AI 贯穿诊疗流程的应用设想及使用规范。"
-    en: "Discusses medical data integration, cloud-edge collaboration and proposals
-      for using and governing AI throughout care."
+    zh: "同一份风险预测，作为筛查提醒和作为治疗依据，要求并不一样。文章沿着预防、诊断和治疗的顺序，讨论医疗数据如何整合、云端和本地如何分工，以及谁有条件用上这些工具。"
+    en: "A risk score used to flag a screening appointment carries different stakes from one used to guide treatment. I trace how data could be shared across care settings, what could run locally or in the cloud, and who would have access."
   status: "coursework"
   themes:
     - "embodied"
@@ -177,14 +192,11 @@
     zh: "线性代数中的那些不变量——从翻棋游戏谈起"
     en: "Invariants in Linear Algebra: Starting from a Board-Flipping Game"
   summary:
-    zh: "课程报告，从翻棋游戏出发，讨论线性代数中的不变量与标准形。"
-    en: "A course report on invariants and canonical forms in linear algebra,
-      starting from a board-flipping game."
+    zh: "一盘棋能不能翻成目标局面，能否在动手前就知道？"
+    en: "Can we tell whether a target board is reachable before flipping a single piece?"
   description:
-    zh: "以有限域模型分析翻棋操作，梳理矩阵变换、等价关系与分类，并联系机器学习中的不变性。"
-    en: "Uses a finite-field model of board-flipping operations to discuss matrix
-      transformations, equivalence and classification, with connections to
-      invariance in machine learning."
+    zh: "同一枚棋子翻两次就回到原状。用 0 和 1 记录棋面，每种合法操作就对应一个模 2 向量。目标局面与起点的差能否写成这些向量的线性组合，决定了目标能否到达。报告由此引出矩阵的等价关系、标准形和机器学习中的不变性。"
+    en: "Flip a piece twice and it returns to its original state. Encode the board in bits and each legal move becomes a vector over the field of two elements. The target is reachable exactly when the difference between the two boards lies in the span of those moves. This leads to matrix equivalence, canonical forms and invariance in machine learning."
   status: "coursework"
   statusNote:
     zh: "课程报告"

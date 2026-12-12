@@ -71,7 +71,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/path/to/chromium npm run test:public  # 实际�
 
 ### 中文显示字体
 
-标题用的 Noto Serif SC 不再整套加载，而是只保留站点实际用到的字（约 500 字，单个文件约 150 KB，中文页预加载）。`npm run build` 会检查构建产物里的汉字是否都在子集内；不在时给出提示，这些字会先用系统宋体显示。新增或修改中文内容后运行 `npm run fonts`（首次会下载 25 MB 原字体到 `node_modules/.cache`），提交生成的 `src/assets/fonts/noto-serif-sc.subset.woff2` 和 `src/styles/noto-serif-sc.css`。
+Noto Serif SC 只保留标题、星图标签、移动菜单等展示文字用到的字形（目前约 59 KiB，中文页预加载）。正文使用系统无衬线字体。`npm run build` 检查展示字形是否齐全；缺字时会提示，浏览器会用系统宋体补足。新增展示文字或更改展示字体的适用范围时，同步检查 `scripts/fonts.mjs` 的采集规则，运行 `npm run fonts`（首次下载 25 MB 原字体到 `node_modules/.cache`），提交生成的 `src/assets/fonts/noto-serif-sc.subset.woff2` 和 `src/styles/noto-serif-sc.css`。
 
 检查会读取 WOFF2 的实际字符映射，损坏字体或不实 CSS 覆盖声明会阻止构建。生成时只采集主站公开页面。字体许可随网站发布于 `/fonts/OFL.txt`。
 

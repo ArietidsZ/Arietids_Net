@@ -4,10 +4,9 @@ import SectionHeader from '~/components/ui/SectionHeader.astro';
 import Atlas from '~/components/Atlas.astro';
 import WorkCard from '~/components/WorkCard.astro';
 import Icon from '~/components/ui/Icon.astro';
-import Typeset from '~/components/ui/Typeset.astro';
 import { t, tr, type Locale } from '~/i18n';
 import { chartFor } from '~/lib/aries';
-import type { Fact } from '~/lib/content';
+import type { Facts } from '~/lib/content';
 
 interface Props {
   lang: Locale;
@@ -15,14 +14,19 @@ interface Props {
   themes: CollectionEntry<'themes'>[];
   /** Works already featured elsewhere on the page (shown in the atlas, not repeated as cards). */
   featuredIds: string[];
-  /** Open-source work is not listed item by item; the GitHub profile is the channel for it. */
-  github?: Fact | undefined;
+  facts: Facts;
 }
-const { lang, work, themes: allThemes, featuredIds, github } = Astro.props;
+const { lang, work, themes: allThemes, featuredIds, facts } = Astro.props;
 const _ = t(lang);
+const github = facts.get('identity.github');
+const merged = ['contribution.cua', 'contribution.canvas', 'contribution.fluentread'].flatMap((id) => {
+  const item = facts.get(id);
+  return item?.url ? [{ ...item, number: item.url.split('/').at(-1) }] : [];
+});
+const learn = facts.get('learn.notes');
+const avl = facts.get('learn.avl');
 const { chart, themes } = chartFor(work, allThemes, lang);
 const themeLabels = Object.fromEntries(themes.map((th) => [th.id, tr(th.data.short, lang)]));
-
 const cards = work.filter((w) => !featuredIds.includes(w.id));
 const counts = Object.fromEntries(themes.map((th) => [th.id, cards.filter((w) => w.data.themes.includes(th.id as never)).length]));
 // Built things first, then writing; each group keeps the content order.
@@ -58,7 +62,6 @@ let index = 0;
                   work={w}
                   themeLabels={themeLabels}
                   index={index++}
-                 
                   class:list={{
                     'odd-last': k === g.items.length - 1 && g.items.length % 2 === 1,
                     'tri-last': k === g.items.length - 1 && g.items.length % 3 === 1,
@@ -71,27 +74,62 @@ let index = 0;
         </section>
       ))
     }
-    {
-      github?.url && (
-        <a class="channel" href={github.url} target="_blank" rel="me noopener" data-visibility={github.visibility} data-reveal>
-          <span class="ch-icon" aria-hidden="true">
-            <Icon name="github" size={22} />
-          </span>
-          <span class="ch-text">
-            <span class="ch-head label" lang="en">{_('work.github')}</span>
-            <span class="ch-title">
-              <Typeset text={_('work.githubNote')} />
-            </span>
-          </span>
-          <span class="ch-url data">
-            github.com/{tr(github.text, lang)}
-            <Icon name="arrow-up-right" size={15} />
-          </span>
-        </a>
-      )
-    }
   </div>
   <p class="empty muted" data-empty hidden>{_('filter.empty')}</p>
+  <div class="more">
+    {(github?.url || merged.length > 0) && (
+      <section class="group" data-reveal>
+        <h3 class="group-label label">{_('work.merged')}</h3>
+        <div class="log">
+          {merged.map((item) => (
+            <a class="entry" href={item.url} data-visibility={item.visibility}>
+              <Icon name="pr" size={18} />
+              <span>
+                <strong>{tr(item.short, lang)}</strong> <span class="data">#{item.number}</span>
+                <span class="change">{tr(item.text, lang)}</span>
+              </span>
+              <Icon name="arrow-up-right" size={15} />
+            </a>
+          ))}
+          {github?.url && <a class="channel data" href={github.url} rel="me" data-visibility={github.visibility}>
+            <Icon name="github" size={16} /> github.com/{tr(github.text, lang)} <Icon name="arrow-up-right" size={14} />
+          </a>}
+        </div>
+      </section>
+    )}
+    {learn?.url && (
+      <section class="group" data-reveal data-visibility={learn.visibility}>
+        <h3 class="group-label label">{_('work.learn')}</h3>
+        <div class="lesson rim">
+          <a class="learn" href={learn.url}>Arietids Learn <Icon name="arrow-up-right" size={17} /></a>
+          <p class="muted">{tr(learn.text, lang)}</p>
+          {avl?.url && (
+            <div class="example" data-visibility={avl.visibility}>
+              <svg viewBox="0 0 176 144" role="img" aria-label={_('work.tree')}>
+                <path class="branch" d="M88 72l-50 50" />
+                <path class="branch right" d="M88 72l50 -50" />
+                {[10, 20, 30].map((n, i) => (
+                  <g transform={`translate(${38 + i * 50} ${122 - i * 50})`}>
+                    <g class:list={['node', {pivot: n === 20, last: n === 30}]}>
+                      <circle r="19" /><text y="5" text-anchor="middle">{n}</text>
+                    </g>
+                  </g>
+                ))}
+              </svg>
+              <div>
+                <a class="demo-link" href={avl.url}>{tr(avl.text, lang)} <Icon name="arrow-up-right" size={14} /></a>
+                <details>
+                  <summary class="btn btn-ghost btn-sm">
+                    <span>{_('work.rotate')}</span><span>{_('work.reset')}</span>
+                  </summary>
+                </details>
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+    )}
+  </div>
 </section>
 
 <script>
@@ -235,82 +273,67 @@ let index = 0;
     padding: 2rem 0;
   }
 
-  /* GitHub closes the section as one full-width strip, so no row is ever left half empty. */
-  .channel {
-    position: relative;
-    isolation: isolate;
+  .more {
+    margin-top: clamp(2rem, 4vw, 3rem);
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    gap: clamp(2rem, 5vw, 4rem);
+    font-size: var(--step--1);
+  }
+  .more .group { grid-template-rows: auto 1fr; }
+  .more a { text-decoration: none; }
+  .entry {
+    display: grid;
     align-items: center;
-    gap: 1.1rem;
-    padding: 1rem 1.35rem;
-    border-radius: var(--r-card);
-    corner-shape: var(--corner);
-    text-decoration: none;
-    background: var(--card-glass);
-    box-shadow: var(--edge), var(--edge-lit), var(--elev-1);
-    transition: translate var(--spring-dur) var(--spring);
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    padding-block: 0.85rem;
+    border-bottom: var(--hairline) solid var(--line);
   }
-  .channel::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    corner-shape: inherit;
-    box-shadow: var(--elev-3);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.45s var(--ease-out);
-  }
-  @media (hover: hover) {
-    .channel:hover {
-      color: inherit;
-      translate: 0 -2px;
-    }
-    .channel:hover::after {
-      opacity: 1;
-    }
-  }
-  .ch-icon {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 50%;
-    color: var(--text);
-    background: color-mix(in oklch, var(--text) 7%, transparent);
-    box-shadow: inset 0 0 0 var(--hairline) var(--line-strong);
-  }
-  .ch-text {
-    display: grid;
-    gap: 0.1rem;
-  }
-  .ch-head {
-    color: var(--text-faint);
-  }
-  .ch-title {
-    font-family: var(--font-display);
-    font-size: var(--step-1);
-    line-height: 1.3;
-  }
-  .ch-url {
+  .entry :global(svg:first-child), .pivot { color: var(--accent); }
+  .change { display: block; margin-top: 0.15rem; color: var(--text-muted); }
+  .channel, .learn {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    color: var(--text-muted);
-    transition: color 0.2s;
+    gap: 0.5rem;
+    min-height: 2.75rem;
   }
-  .channel:hover .ch-url {
-    color: var(--text);
+  .lesson {
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    padding: clamp(1rem, 3vw, 2rem);
+    border-radius: var(--r-card);
+    background: radial-gradient(ellipse at 28% 70%, var(--plate-hi), transparent 62%), var(--card-glass);
+    box-shadow: var(--edge), var(--edge-lit), var(--elev-1);
   }
-  @media (max-width: 40rem) {
-    .channel {
-      grid-template-columns: auto minmax(0, 1fr);
-      row-gap: 0.4rem;
+  .learn { font: 500 var(--step-2)/1.25 var(--font-display); }
+  .example {
+    display: grid;
+    width: 100%;
+    grid-template-columns: minmax(0, 46%) 1fr;
+    align-items: center;
+    gap: 6%;
+    margin-top: 1.25rem;
+  }
+  .demo-link { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .demo-link :global(svg) { flex: none; }
+  .example > svg { width: 100%; max-width: 13rem; justify-self: center; }
+  .branch, .node circle { stroke: currentColor; fill: var(--surface-solid); }
+  .branch { color: var(--accent); opacity: 0.7; }
+  .node text { fill: currentColor; font: 15px var(--font-mono); }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-motion='off'])) :is(.node, .branch, .last text) {
+      transition: transform 0.55s var(--spring);
     }
-    .ch-url {
-      grid-column: 2;
-    }
   }
+  .right { transform-origin: 88px 72px; }
+  /* Pivot both the edge and its endpoint around 20, keeping the label upright. */
+  .node.last { transform-origin: -50px 50px; }
+  .example:has([open]) :is(.node, .branch) { transform: translateY(-25px); }
+  .example:has([open]) :is(.branch.right, .node.last) { transform: translateY(-25px) rotate(90deg); }
+  .example:has([open]) .last text { transform: rotate(-90deg); }
+  details { margin-top: 1rem; }
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker, details[open] span:first-child, details:not([open]) span:last-child { display: none; }
 </style>
